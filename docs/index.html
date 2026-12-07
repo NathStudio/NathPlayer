@@ -10,7 +10,7 @@
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#0f0e1a; color:#e8e8f2; }
   header { padding:72px 20px 56px; text-align:center; background:linear-gradient(135deg,#3a2fa0,#0f766e); }
-  .logo { width:84px; height:84px; margin:0 auto 18px; border-radius:22px; background:linear-gradient(135deg,var(--a),var(--b)); display:grid; place-items:center; font-size:48px; font-weight:800; color:#fff; }
+  .logo { display:block; width:96px; height:96px; margin:0 auto 18px; border-radius:22px; box-shadow:0 8px 24px #0006; }
   h1 { margin:0 0 8px; font-size:2.6rem; }
   header p { margin:0 auto; max-width:560px; opacity:.9; }
   .btns { margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
@@ -29,7 +29,7 @@
 </head>
 <body>
 <header>
-  <div class="logo">N</div>
+  <img class="logo" src="logo.png" alt="NathPlayer logo" width="96" height="96">
   <h1>NathPlayer</h1>
   <p>A clean, ad-free music player whose sources come from plugins <em>you</em> import. No music is built in.</p>
   <div class="btns">

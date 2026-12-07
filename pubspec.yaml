@@ -26,7 +26,8 @@ dependencies:
   fluentui_system_icons: ^1.1.273
   flutter:
     sdk: flutter
-  flutter_js: ^0.8.7
+  flutter_js:
+    path: ./packages/flutter_js
   flutter_localizations:
     sdk: flutter
   flutter_multicast_lock: ^1.2.1

@@ -2,6 +2,11 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Only the QuickJS runtime used by flutter_js comes from JitPack.
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroup("com.github.fast-development.android-js-runtimes") }
+        }
     }
 }
 
