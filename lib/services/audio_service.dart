@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,8 +16,11 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
@@ -26,23 +30,22 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:musify/constants/clients.dart';
-import 'package:musify/main.dart';
-import 'package:musify/models/position_data.dart';
-import 'package:musify/services/audio_service_android_auto.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/services/data_manager.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/map_utils.dart';
-import 'package:musify/utilities/media_duration.dart';
-import 'package:musify/utilities/mediaitem.dart';
-import 'package:musify/utilities/platform_utils.dart';
-import 'package:musify/utilities/queue_entry_utils.dart';
+import 'package:nathplayer/main.dart';
+import 'package:nathplayer/models/position_data.dart';
+import 'package:nathplayer/services/audio_service_android_auto.dart';
+import 'package:nathplayer/services/common_services.dart';
+import 'package:nathplayer/services/data_manager.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/utilities/map_utils.dart';
+import 'package:nathplayer/utilities/media_duration.dart';
+import 'package:nathplayer/utilities/mediaitem.dart';
+import 'package:nathplayer/utilities/platform_utils.dart';
+import 'package:nathplayer/utilities/queue_entry_utils.dart';
 import 'package:rxdart/rxdart.dart';
 
-class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
-  MusifyAudioHandler() {
+class NathPlayerAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
+  NathPlayerAudioHandler() {
     final androidEqualizer = isAndroidPlatform ? AndroidEqualizer() : null;
     _androidEqualizer = androidEqualizer;
     audioPlayer = AudioPlayer(
@@ -1608,7 +1611,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
     await playPlaylistSong(
       playlist: {
-        'title': 'Musify',
+        'title': 'NathPlayer',
         'source': 'system-recent',
         'list': [normalisedSong],
       },
@@ -2356,36 +2359,15 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
       final tag = mapToMediaItem(song);
 
       if (isOffline) {
-        final fileSource = AudioSource.file(songUrl, tag: tag);
-
-        if (sponsorBlockSupport.value) {
-          return _applyOfflineSponsorBlock(fileSource, song['ytid']) ??
-              fileSource;
-        }
-
-        return fileSource;
+        return AudioSource.file(songUrl, tag: tag);
       }
 
-      final uri = Uri.parse(songUrl);
-      final needsClientHeaders =
-          song['isLive'] != true && uri.host.endsWith('googlevideo.com');
-      final audioSource = AudioSource.uri(
-        uri,
-        headers: needsClientHeaders
-            ? streamPlaybackHeaders(song['ytid']?.toString())
-            : null,
+      final headers = streamPlaybackHeaders(song['ytid']?.toString());
+      return AudioSource.uri(
+        Uri.parse(songUrl),
+        headers: headers.isEmpty ? null : headers,
         tag: tag,
       );
-
-      if (!sponsorBlockSupport.value) {
-        return audioSource;
-      }
-
-      final spbAudioSource = await checkIfSponsorBlockIsAvailable(
-        audioSource,
-        song['ytid'],
-      );
-      return spbAudioSource ?? audioSource;
     } catch (e, stackTrace) {
       logger.log(
         'Error building audio source',
@@ -2394,74 +2376,6 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
       );
       return null;
     }
-  }
-
-  AudioSource? _applyOfflineSponsorBlock(
-    UriAudioSource audioSource,
-    String songId,
-  ) {
-    final segments = getCachedSponsorBlockSegments(songId);
-    if (segments != null) {
-      return segments.isEmpty
-          ? null
-          : _buildSkippedAudioSource(audioSource, segments);
-    }
-    // Nothing stored yet, e.g. a song downloaded before this existed: look it
-    // up now so the next playback of it skips offline too.
-    if (!offlineMode.value) unawaited(cacheSponsorBlockSegments(songId));
-    return null;
-  }
-
-  Future<AudioSource?> checkIfSponsorBlockIsAvailable(
-    UriAudioSource audioSource,
-    String songId,
-  ) async {
-    try {
-      final segments = await getSkipSegments(songId);
-      if (segments.isEmpty) return null;
-      return _buildSkippedAudioSource(audioSource, segments);
-    } catch (e, stackTrace) {
-      logger.log(
-        'Error checking sponsor block',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
-  }
-
-  static AudioSource? _buildSkippedAudioSource(
-    UriAudioSource source,
-    List<Map<String, int>> segments,
-  ) {
-    segments.sort((a, b) => (a['start'] ?? 0).compareTo(b['start'] ?? 0));
-    final children = <AudioSource>[];
-    var lastEnd = 0;
-    for (final segment in segments) {
-      final start = segment['start'] ?? 0;
-      final end = segment['end'] ?? 0;
-      if (start > lastEnd) {
-        children.add(
-          ClippingAudioSource(
-            child: source,
-            start: Duration(seconds: lastEnd),
-            end: Duration(seconds: start),
-            tag: source.tag,
-          ),
-        );
-      }
-      if (end > lastEnd) lastEnd = end;
-    }
-    children.add(
-      ClippingAudioSource(
-        child: source,
-        start: Duration(seconds: lastEnd),
-        tag: source.tag,
-      ),
-    );
-    if (children.length == 1) return children.first;
-    // ignore: deprecated_member_use
-    return ConcatenatingAudioSource(children: children);
   }
 
   Future<void> skipToSong(int newIndex) async {

@@ -2,20 +2,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/services/library_merge_service.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync/sync_data.dart';
-import 'package:musify/services/local_sync/sync_merge.dart';
-import 'package:musify/services/local_sync_service.dart';
-import 'package:musify/services/settings_manager.dart';
+import 'package:nathplayer/services/common_services.dart';
+import 'package:nathplayer/services/library_merge_service.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync/sync_data.dart';
+import 'package:nathplayer/services/local_sync/sync_merge.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
 
 import 'local_sync/fixtures.dart';
 
 void main() {
   late Directory directory;
   setUpAll(() async {
-    directory = await Directory.systemTemp.createTemp('musify_sync_store');
+    directory = await Directory.systemTemp.createTemp('nathplayer_sync_store');
     Hive.init(directory.path);
     for (final name in ['user', 'userNoBackup', 'settings', 'cache']) {
       await Hive.openBox(name);

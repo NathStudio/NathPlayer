@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/services/local_sync_service.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
 
 void main() {
   late Directory dir;

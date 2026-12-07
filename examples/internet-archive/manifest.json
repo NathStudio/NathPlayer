@@ -1,0 +1,16 @@
+{
+  "apiVersion": 1,
+  "id": "com.nathstudio.example.internetarchive",
+  "name": "Internet Archive (example)",
+  "version": "1.0.0",
+  "author": "NathStudio",
+  "license": "GPL-3.0-or-later",
+  "description": "Example plugin: searches the audio collection of the Internet Archive (archive.org), which hosts many public-domain and freely licensed recordings. Check the license of each item before using it.",
+  "homepage": "https://github.com/NathStudio/NathPlayer",
+  "entry": "plugin.js",
+  "capabilities": ["search", "stream"],
+  "permissions": {
+    "network": ["archive.org", "*.archive.org"],
+    "storage": false
+  }
+}

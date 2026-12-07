@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,8 +16,11 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
@@ -30,33 +34,34 @@ import 'package:flutter/services.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/localization/app_localizations.dart';
-import 'package:musify/screens/local_sync_page.dart';
-import 'package:musify/services/audio_service.dart';
-import 'package:musify/services/data_manager.dart';
-import 'package:musify/services/desktop_media_artwork.dart';
-import 'package:musify/services/io_service.dart';
-import 'package:musify/services/linux_media_controls.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync_service.dart';
-import 'package:musify/services/logger_service.dart';
-import 'package:musify/services/playlist_sharing.dart';
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/services/router_service.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/services/update_manager.dart';
-import 'package:musify/services/windows_media_controls.dart';
-import 'package:musify/theme/app_themes.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/utilities/language_utils.dart';
-import 'package:musify/utilities/platform_utils.dart';
-import 'package:musify/utilities/playlist_utils.dart';
-import 'package:musify/utilities/sharing_intent.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/localization/app_localizations.dart';
+import 'package:nathplayer/screens/local_sync_page.dart';
+import 'package:nathplayer/services/audio_service.dart';
+import 'package:nathplayer/services/data_manager.dart';
+import 'package:nathplayer/services/desktop_media_artwork.dart';
+import 'package:nathplayer/services/io_service.dart';
+import 'package:nathplayer/services/linux_media_controls.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
+import 'package:nathplayer/services/logger_service.dart';
+import 'package:nathplayer/services/playlist_sharing.dart';
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/services/router_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/services/update_manager.dart';
+import 'package:nathplayer/services/windows_media_controls.dart';
+import 'package:nathplayer/theme/app_themes.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/utilities/language_utils.dart';
+import 'package:nathplayer/utilities/platform_utils.dart';
+import 'package:nathplayer/utilities/playlist_utils.dart';
+import 'package:nathplayer/plugins/plugin_manager.dart';
+import 'package:nathplayer/utilities/sharing_intent.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
-late MusifyAudioHandler audioHandler;
+late NathPlayerAudioHandler audioHandler;
 LinuxMediaControls? linuxMediaControls;
 WindowsMediaControls? windowsMediaControls;
 StreamSubscription<String?>? sharingIntentSubscription;
@@ -68,8 +73,8 @@ final appLinks = AppLinks();
 bool isFdroidBuild = false;
 bool isUpdateChecked = false;
 
-class Musify extends StatefulWidget {
-  const Musify({super.key});
+class NathPlayer extends StatefulWidget {
+  const NathPlayer({super.key});
 
   static Future<void> updateAppState(
     BuildContext context, {
@@ -78,7 +83,7 @@ class Musify extends StatefulWidget {
     Color? newAccentColor,
     bool? useSystemColor,
   }) async {
-    context.findAncestorStateOfType<_MusifyState>()!.changeSettings(
+    context.findAncestorStateOfType<_NathPlayerState>()!.changeSettings(
       newThemeMode: newThemeMode,
       newLocale: newLocale,
       newAccentColor: newAccentColor,
@@ -87,10 +92,10 @@ class Musify extends StatefulWidget {
   }
 
   @override
-  _MusifyState createState() => _MusifyState();
+  _NathPlayerState createState() => _NathPlayerState();
 }
 
-class _MusifyState extends State<Musify> with WidgetsBindingObserver {
+class _NathPlayerState extends State<NathPlayer> with WidgetsBindingObserver {
   void changeSettings({
     ThemeMode? newThemeMode,
     Locale? newLocale,
@@ -149,7 +154,7 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
     if (isMobilePlatform) {
       sharingIntentSubscription = ReceiveSharingIntent.getTextStream().listen(
         (String? value) async {
-          await consumeYoutubeSharedTextIntent(
+          await consumeSharedTextIntent(
             value,
             audioHandler: audioHandler,
             onError: (error, stackTrace) {
@@ -299,13 +304,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initialisation();
 
-  runApp(const Musify());
+  runApp(const NathPlayer());
 }
 
 Future<void> initialisation() async {
   try {
     applicationDirPath =
-        '${(await getApplicationDocumentsDirectory()).path}/Musify';
+        '${(await getApplicationDocumentsDirectory()).path}/NathPlayer';
     await FilePaths.ensureDirectoriesExist();
 
     Hive.init(applicationDirPath);
@@ -316,6 +321,9 @@ Future<void> initialisation() async {
       Hive.openBox('userNoBackup'),
       Hive.openBox('cache'),
     ]);
+
+    // Installed plugins are verified (hash and approved permissions) here.
+    await PluginManager.instance.init();
 
     // Nothing else removes cache entries nobody asks for again.
     unawaited(cleanupOldCacheEntries());
@@ -334,10 +342,10 @@ Future<void> initialisation() async {
 
     if (isMobilePlatform) {
       audioHandler = await AudioService.init(
-        builder: MusifyAudioHandler.new,
+        builder: NathPlayerAudioHandler.new,
         config: const AudioServiceConfig(
-          androidNotificationChannelId: 'com.gokadzev.musify',
-          androidNotificationChannelName: 'Musify',
+          androidNotificationChannelId: 'com.nathstudio.nathplayer',
+          androidNotificationChannelName: 'NathPlayer',
           androidNotificationIcon: 'drawable/ic_launcher_foreground',
           androidShowNotificationBadge: true,
           androidStopForegroundOnPause: false,
@@ -358,9 +366,9 @@ Future<void> initialisation() async {
       );
     } else {
       // Use the desktop audio backend without mobile service plugins.
-      JustAudioMediaKit.title = 'Musify';
+      JustAudioMediaKit.title = 'NathPlayer';
       JustAudioMediaKit.ensureInitialized();
-      audioHandler = MusifyAudioHandler();
+      audioHandler = NathPlayerAudioHandler();
     }
 
     unawaited(initializeWindowsMediaControls());
@@ -443,7 +451,7 @@ Future<void> initializeLinuxMediaControls() async {
     ]),
     canGoPrevious: () => audioHandler.hasPrevious,
     raise: () =>
-        const MethodChannel('musify/window').invokeMethod<void>('raise'),
+        const MethodChannel('nathplayer/window').invokeMethod<void>('raise'),
     position: () => audioHandler.currentPositionData.position,
     onError: (error, stackTrace) => logger.log(
       'Linux media controls error',
@@ -464,7 +472,7 @@ Future<void> initializeLinuxMediaControls() async {
 }
 
 void handleIncomingLink(Uri? uri) async {
-  if (uri == null || uri.scheme != 'musify' || uri.host != 'playlist') return;
+  if (uri == null || uri.scheme != 'nathplayer' || uri.host != 'playlist') return;
 
   if (uri.pathSegments.length < 2 || uri.pathSegments[0] != 'custom') return;
 

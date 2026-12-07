@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync_service.dart';
-import 'package:musify/services/settings_manager.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
 
 class CapturedTimer implements Timer {
   bool active = true;

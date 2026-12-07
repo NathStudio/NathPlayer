@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:hive_ce/hive_ce.dart';
 import 'package:http/http.dart' as http;
-import 'package:musify/services/library_merge_service.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync/sync_pairing.dart';
-import 'package:musify/services/local_sync/sync_security.dart';
-import 'package:musify/services/local_sync_service.dart';
+import 'package:nathplayer/services/library_merge_service.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync/sync_pairing.dart';
+import 'package:nathplayer/services/local_sync/sync_security.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
 
 /// A [LocalSyncService] on loopback with one paired fixture device, for tests
 /// that talk to its HTTP server as another device would.
@@ -23,7 +23,7 @@ class SyncHarness {
   DateTime pairingClock = DateTime(2026, 11, 3);
 
   Future<void> openStorage() async {
-    directory = await Directory.systemTemp.createTemp('musify_sync_harness');
+    directory = await Directory.systemTemp.createTemp('nathplayer_sync_harness');
     Hive.init(directory.path);
     for (final name in boxes) {
       await Hive.openBox(name);
@@ -79,7 +79,7 @@ class SyncHarness {
     url(path),
     headers: {
       'Content-Type': 'application/json',
-      if (device != null) 'x-musify-device': device,
+      if (device != null) 'x-nathplayer-device': device,
     },
     body: jsonEncode(body),
   );

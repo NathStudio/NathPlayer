@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,29 +16,30 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/constants/app_constants.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/utilities/artwork_provider.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/utilities/playlist_image_picker.dart';
-import 'package:musify/widgets/dialog_item.dart';
+import 'package:nathplayer/constants/app_constants.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/utilities/artwork_provider.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/utilities/playlist_image_picker.dart';
+import 'package:nathplayer/widgets/dialog_item.dart';
 
 void showCreatePlaylistDialog(
   BuildContext context, {
   dynamic songToAdd,
   List<dynamic>? songsToAdd,
 }) {
-  var id = '';
   var customPlaylistName = '';
-  var isYouTubeMode = songToAdd == null && songsToAdd == null;
-  String? imageUrl;
+    String? imageUrl;
   String? imageBase64;
 
   showDialog(
@@ -96,136 +98,8 @@ void showCreatePlaylistDialog(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  if (songToAdd == null && songsToAdd == null)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      padding: const EdgeInsets.all(4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                dialogSetState(() {
-                                  isYouTubeMode = true;
-                                  id = '';
-                                  customPlaylistName = '';
-                                  imageUrl = null;
-                                  imageBase64 = null;
-                                });
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isYouTubeMode
-                                      ? colorScheme.primaryContainer
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      FluentIcons.globe_20_filled,
-                                      size: 20,
-                                      color: isYouTubeMode
-                                          ? colorScheme.onPrimaryContainer
-                                          : colorScheme.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'YouTube',
-                                      style: TextStyle(
-                                        color: isYouTubeMode
-                                            ? colorScheme.onPrimaryContainer
-                                            : colorScheme.onSurfaceVariant,
-                                        fontWeight: isYouTubeMode
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                dialogSetState(() {
-                                  isYouTubeMode = false;
-                                  id = '';
-                                  customPlaylistName = '';
-                                  imageUrl = null;
-                                  imageBase64 = null;
-                                });
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: !isYouTubeMode
-                                      ? colorScheme.primaryContainer
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      FluentIcons.person_20_filled,
-                                      size: 20,
-                                      color: !isYouTubeMode
-                                          ? colorScheme.onPrimaryContainer
-                                          : colorScheme.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      context.l10n!.custom,
-                                      style: TextStyle(
-                                        color: !isYouTubeMode
-                                            ? colorScheme.onPrimaryContainer
-                                            : colorScheme.onSurfaceVariant,
-                                        fontWeight: !isYouTubeMode
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   const SizedBox(height: 20),
-                  if (isYouTubeMode)
-                    TextField(
-                      decoration: InputDecoration(
-                        labelText: context.l10n!.youtubePlaylistLinkOrId,
-                        prefixIcon: Icon(
-                          FluentIcons.link_20_regular,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: colorScheme.surfaceContainerLow,
-                      ),
-                      onChanged: (value) {
-                        id = value;
-                      },
-                    )
-                  else ...[
+                  ...[
                     TextField(
                       decoration: InputDecoration(
                         labelText: context.l10n!.customPlaylistName,
@@ -293,12 +167,7 @@ void showCreatePlaylistDialog(
               ),
               FilledButton.icon(
                 onPressed: () async {
-                  if (isYouTubeMode && id.isNotEmpty) {
-                    final result = await addUserPlaylist(id, context);
-                    if (context.mounted) showToast(context, result);
-                    if (!context.mounted) return;
-                    Navigator.pop(context);
-                  } else if (!isYouTubeMode && customPlaylistName.isNotEmpty) {
+                  if (customPlaylistName.isNotEmpty) {
                     final (result, newPlaylistId) = createCustomPlaylist(
                       customPlaylistName.trim(),
                       imageBase64 ?? imageUrl,

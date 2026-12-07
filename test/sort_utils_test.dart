@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musify/utilities/sort_utils.dart';
+import 'package:nathplayer/utilities/sort_utils.dart';
 
 void main() {
   group('sortSongsByKey', () {

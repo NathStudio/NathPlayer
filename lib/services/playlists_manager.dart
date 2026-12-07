@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,28 +16,29 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/database/albums.db.dart';
-import 'package:musify/database/playlists.db.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/main.dart' show logger;
-import 'package:musify/services/artist_service.dart';
-import 'package:musify/services/data_manager.dart';
-import 'package:musify/services/playlist_download_service.dart';
-import 'package:musify/services/proxy_manager.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/app_utils.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/utilities/formatter.dart';
-import 'package:musify/utilities/playlist_utils.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import 'package:nathplayer/database/albums.db.dart';
+import 'package:nathplayer/database/playlists.db.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/main.dart' show logger;
+import 'package:nathplayer/services/artist_service.dart';
+import 'package:nathplayer/services/data_manager.dart';
+import 'package:nathplayer/services/playlist_download_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/utilities/app_utils.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/utilities/formatter.dart';
+import 'package:nathplayer/utilities/playlist_utils.dart';
 
 List<Map> playlists = [...playlistsDB, ...albumsDB];
 final userPlaylists = ValueNotifier<List<String>>(
@@ -158,67 +160,12 @@ var _playlistLikeUpdateToken = 0;
 final _latestPlaylistLikeUpdateTokens = <String, int>{};
 
 Future<List<dynamic>> getUserPlaylists() async {
-  final futures = userPlaylists.value.map((playlistID) async {
-    try {
-      final plist = await ytClient.playlists.get(playlistID);
-      return {
-        'ytid': plist.id.toString(),
-        'title': plist.title,
-        'image': plist.thumbnails.mediumResUrl,
-        'source': 'user-youtube',
-        'list': [],
-      };
-    } catch (e, stackTrace) {
-      logger.log(
-        'Error occurred while fetching the playlist:',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return {
-        'ytid': playlistID,
-        'title': 'Failed playlist',
-        'image': null,
-        'source': 'user-youtube',
-        'list': [],
-      };
-    }
-  });
-
-  final results = await Future.wait(futures);
-  for (final result in results) {
-    _updateOnlineCache(result);
-  }
-  return results.toList();
+  // Online playlists came from a streaming website; NathPlayer has none.
+  return <dynamic>[];
 }
 
 Future<String> addUserPlaylist(String input, BuildContext context) async {
-  String? playlistId = input;
-
-  if (input.startsWith('http://') || input.startsWith('https://')) {
-    playlistId = extractYoutubePlaylistId(input);
-
-    if (playlistId == null) {
-      return '${context.l10n!.notYTlist}!';
-    }
-  }
-
-  try {
-    if (playlistExistsAnywhere(playlistId)) {
-      return '${context.l10n!.playlistAlreadyExists}!';
-    }
-
-    final playlist = await ytClient.playlists.get(playlistId);
-    if (playlist.title.isEmpty) {
-      return '${context.l10n!.invalidYouTubePlaylist}!';
-    }
-
-    userPlaylists.value = [...userPlaylists.value, playlistId];
-    unawaited(addOrUpdateData<List>('user', 'playlists', userPlaylists.value));
-    return '${context.l10n!.addedSuccess}!';
-  } catch (e, stackTrace) {
-    logger.log('Error adding user playlist', error: e, stackTrace: stackTrace);
-    return '${context.l10n!.error}: $e';
-  }
+  return 'Online playlists are not supported. Create a custom playlist instead.';
 }
 
 (String message, String playlistId) createCustomPlaylist(
@@ -885,65 +832,8 @@ Future<List> getPlaylists({
 
     final searchTerm = type == 'album' ? '$query album' : query;
 
-    late final Iterable searchResultsIterable;
-    try {
-      searchResultsIterable = await ytClient.search.searchContent(
-        searchTerm,
-        filter: TypeFilters.playlist,
-      );
-    } catch (e, st) {
-      logger.log(
-        'Error while searching online songs:',
-        error: e,
-        stackTrace: st,
-      );
-      if (useProxy.value) {
-        final proxyYt = await ProxyManager().getYoutubeExplodeClient();
-        if (proxyYt != null) {
-          try {
-            searchResultsIterable = await proxyYt.search.searchContent(
-              searchTerm,
-              filter: TypeFilters.playlist,
-            );
-          } catch (e2, st2) {
-            logger.log('Proxy search failed:', error: e2, stackTrace: st2);
-            searchResultsIterable = <dynamic>[];
-          } finally {
-            try {
-              proxyYt.close();
-            } catch (_) {}
-          }
-        } else {
-          searchResultsIterable = <dynamic>[];
-        }
-      } else {
-        searchResultsIterable = <dynamic>[];
-      }
-    }
-
-    final existingYtIds = onlinePlaylists.value
-        .map((p) => _playlistId(p['ytid']))
-        .whereType<String>()
-        .toSet();
-
-    final newPlaylists = searchResultsIterable
-        .whereType<SearchPlaylist>()
-        .map((playlist) {
-          final playlistMap = {
-            'ytid': playlist.id.toString(),
-            'title': playlist.title,
-            'image': playlist.thumbnails.first.url.toString(),
-            'source': 'youtube',
-            'list': [],
-          };
-          if (!existingYtIds.contains(playlistMap['ytid'])) {
-            existingYtIds.add(playlistMap['ytid'].toString());
-            return playlistMap;
-          }
-          return null;
-        })
-        .whereType<Map<String, dynamic>>()
-        .toList();
+    // There is no online playlist catalog: only local playlists are searched.
+    final newPlaylists = <Map<String, dynamic>>[];
     onlinePlaylists.value = [...onlinePlaylists.value, ...newPlaylists];
     return filteredPlaylists.isNotEmpty
         ? filteredPlaylists
@@ -1128,27 +1018,8 @@ Future<Map?> _fetchYouTubePlaylist(String id) async {
   // 3. Previously fetched online playlists.
   playlist ??= _findPlaylistById(onlinePlaylists.value, id);
 
-  // 4. Fetch from YouTube as a last resort.
-  if (playlist == null) {
-    try {
-      final ytPlaylist = await ytClient.playlists.get(id);
-      playlist = {
-        'ytid': ytPlaylist.id.toString(),
-        'title': ytPlaylist.title,
-        'image': ytPlaylist.thumbnails.mediumResUrl,
-        'source': 'user-youtube',
-        'list': [],
-      };
-      _updateOnlineCache(playlist);
-    } catch (e, stackTrace) {
-      logger.log(
-        'Failed to fetch playlist info for id $id',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
-  }
+  // 4. Nothing else to try: there is no online source for playlists.
+  if (playlist == null) return null;
 
   // 5. Populate the song list if it is absent or empty.
   final list = playlist['list'];
@@ -1188,73 +1059,13 @@ Future<List> getSongsFromPlaylist(
   dynamic playlistId, {
   String? playlistImage,
 }) async {
-  final songList = await getData('cache', 'playlistSongs$playlistId') ?? [];
-
-  if (songList.isEmpty) {
-    try {
-      await for (final song in ytClient.playlists.getVideos(playlistId)) {
-        songList.add(
-          returnSongLayout(songList.length, song, playlistImage: playlistImage),
-        );
-      }
-      // Only cache if stream completed successfully
-      unawaited(
-        addOrUpdateData<List>('cache', 'playlistSongs$playlistId', songList),
-      );
-    } catch (e, stackTrace) {
-      logger.log(
-        'Error fetching songs from playlist $playlistId',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      // Clear partial data to allow retry next time
-      songList.clear();
-    }
-  }
-
-  return songList;
+  // Only songs already stored locally; plugins do not provide playlists.
+  return await getData('cache', 'playlistSongs$playlistId') ?? [];
 }
 
 Future updatePlaylistList(BuildContext context, String playlistId) async {
-  final normalizedId = _playlistId(playlistId);
-  if (normalizedId == null) return null;
-
-  final index = findPlaylistIndexByYtId(normalizedId);
-  Map? playlist;
-  if (index != -1) {
-    playlist = playlists[index];
-  } else {
-    playlist = _searchAppPlaylistsById(normalizedId);
-    if (playlist == null && userPlaylists.value.contains(normalizedId)) {
-      playlist = await _fetchYouTubePlaylist(normalizedId);
-    }
-  }
-
-  if (playlist == null) {
-    logger.log('Playlist with id $playlistId not found for update');
-    return null;
-  }
-
-  try {
-    final songList = [];
-    await for (final song in ytClient.playlists.getVideos(normalizedId)) {
-      songList.add(returnSongLayout(songList.length, song));
-    }
-
-    playlist['list'] = songList;
-    unawaited(
-      addOrUpdateData<List>('cache', 'playlistSongs$normalizedId', songList),
-    );
-    showToast(context, context.l10n!.playlistUpdated);
-    return playlist;
-  } catch (e, stackTrace) {
-    logger.log(
-      'Error updating playlist list for $playlistId',
-      error: e,
-      stackTrace: stackTrace,
-    );
-    return null;
-  }
+  // Playlists cannot be refreshed online; custom playlists are local.
+  return null;
 }
 
 Future<void> renameSongInPlaylist(

@@ -1,10 +1,10 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/map_utils.dart';
-import 'package:musify/utilities/mediaitem.dart';
+import 'package:nathplayer/services/common_services.dart';
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/utilities/map_utils.dart';
+import 'package:nathplayer/utilities/mediaitem.dart';
 import 'package:rxdart/rxdart.dart';
 
 abstract interface class AndroidAutoHost {
@@ -112,7 +112,7 @@ class AndroidAutoBrowser {
       id: mediaId,
       playable: playable,
       displayTitle: song['title']?.toString(),
-      displaySubtitle: artist.isEmpty ? 'Musify' : artist,
+      displaySubtitle: artist.isEmpty ? 'NathPlayer' : artist,
     );
   }
 

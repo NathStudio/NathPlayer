@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,16 +16,19 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'package:audio_service/audio_service.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/screens/playlist_page.dart';
-import 'package:musify/screens/user_songs_page.dart';
-import 'package:musify/utilities/language_utils.dart';
+import 'package:nathplayer/screens/playlist_page.dart';
+import 'package:nathplayer/screens/user_songs_page.dart';
+import 'package:nathplayer/utilities/language_utils.dart';
 
 // Preferences
 
@@ -52,17 +56,11 @@ final wrappedEnabled = ValueNotifier<bool>(
   Hive.box('settings').get('wrappedEnabled', defaultValue: true),
 );
 
-final sponsorBlockSupport = ValueNotifier<bool>(
-  Hive.box('settings').get('sponsorBlockSupport', defaultValue: false),
-);
 
 final externalRecommendations = ValueNotifier<bool>(
   Hive.box('settings').get('externalRecommendations', defaultValue: false),
 );
 
-final useProxy = ValueNotifier<bool>(
-  Hive.box('settings').get('useProxy', defaultValue: false),
-);
 
 final audioQualitySetting = ValueNotifier<String>(
   Hive.box('settings').get('audioQuality', defaultValue: 'high'),
@@ -160,15 +158,10 @@ void reloadSettingsFromStorage() {
   );
   offlineMode.value = settings.get('offlineMode', defaultValue: false);
   wrappedEnabled.value = settings.get('wrappedEnabled', defaultValue: true);
-  sponsorBlockSupport.value = settings.get(
-    'sponsorBlockSupport',
-    defaultValue: false,
-  );
   externalRecommendations.value = settings.get(
     'externalRecommendations',
     defaultValue: false,
   );
-  useProxy.value = settings.get('useProxy', defaultValue: false);
   audioQualitySetting.value = settings.get(
     'audioQuality',
     defaultValue: 'high',

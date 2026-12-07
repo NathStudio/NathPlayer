@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musify/services/local_sync/sync_security.dart';
-import 'package:musify/services/local_sync_service.dart';
+import 'package:nathplayer/services/local_sync/sync_security.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
 
 import 'service_harness.dart';
 
@@ -91,12 +91,12 @@ void main() {
       final request = responder.receive();
       if (request == null || answered) return;
       if (utf8.decode(request.data, allowMalformed: true) !=
-          'MUSIFY_DISCOVERY_REQUEST') {
+          'NATHPLAYER_DISCOVERY_REQUEST') {
         return;
       }
       answered = true;
       void answer(String name, String id) => responder.send(
-        utf8.encode('MUSIFY_DISCOVERY_RESPONSE;$name;40000;$id'),
+        utf8.encode('NATHPLAYER_DISCOVERY_RESPONSE;$name;40000;$id'),
         request.address,
         request.port,
       );

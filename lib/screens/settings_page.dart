@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,41 +16,44 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/constants/app_constants.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/main.dart';
-import 'package:musify/screens/local_sync_page.dart';
-import 'package:musify/screens/search_page.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/services/data_manager.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync_service.dart';
-import 'package:musify/services/playlist_download_service.dart';
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/services/router_service.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/services/update_manager.dart';
-import 'package:musify/theme/app_colors.dart';
-import 'package:musify/theme/app_themes.dart';
-import 'package:musify/utilities/flutter_bottom_sheet.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/utilities/language_utils.dart';
-import 'package:musify/utilities/platform_utils.dart';
-import 'package:musify/utilities/url_launcher.dart';
-import 'package:musify/widgets/bottom_sheet_bar.dart';
-import 'package:musify/widgets/confirmation_dialog.dart';
-import 'package:musify/widgets/custom_bar.dart';
-import 'package:musify/widgets/mini_player_bottom_space.dart';
-import 'package:musify/widgets/section_header.dart';
-import 'package:musify/widgets/shapes/four_sided_cookie_shape.dart';
+import 'package:nathplayer/constants/app_constants.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/main.dart';
+import 'package:nathplayer/screens/local_sync_page.dart';
+import 'package:nathplayer/screens/search_page.dart';
+import 'package:nathplayer/services/common_services.dart';
+import 'package:nathplayer/services/data_manager.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
+import 'package:nathplayer/services/playlist_download_service.dart';
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/services/router_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/services/update_manager.dart';
+import 'package:nathplayer/theme/app_colors.dart';
+import 'package:nathplayer/theme/app_themes.dart';
+import 'package:nathplayer/utilities/flutter_bottom_sheet.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/utilities/language_utils.dart';
+import 'package:nathplayer/utilities/platform_utils.dart';
+import 'package:nathplayer/utilities/url_launcher.dart';
+import 'package:nathplayer/widgets/bottom_sheet_bar.dart';
+import 'package:nathplayer/widgets/confirmation_dialog.dart';
+import 'package:nathplayer/widgets/custom_bar.dart';
+import 'package:nathplayer/widgets/mini_player_bottom_space.dart';
+import 'package:nathplayer/widgets/section_header.dart';
+import 'package:nathplayer/widgets/shapes/four_sided_cookie_shape.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -194,25 +198,7 @@ class SettingsPage extends StatelessWidget {
             );
           },
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: useProxy,
-          builder: (_, value, __) {
-            return CustomBar(
-              context.l10n!.useProxy,
-              FluentIcons.shield_24_regular,
-              description: context.l10n!.useProxyDescription,
-              trailing: Switch(
-                value: value,
-                onChanged: (value) {
-                  useProxy.value = value;
-                  addOrUpdateData<bool>('settings', 'useProxy', value);
-                  showToast(context, context.l10n!.settingChangedMsg);
-                },
-              ),
-            );
-          },
-        ),
-        ValueListenableBuilder<bool>(
+ValueListenableBuilder<bool>(
           valueListenable: wrappedEnabled,
           builder: (_, value, __) {
             return CustomBar(
@@ -269,21 +255,7 @@ class SettingsPage extends StatelessWidget {
   Widget _buildOnlineFeaturesSection(BuildContext context) {
     return Column(
       children: [
-        ValueListenableBuilder<bool>(
-          valueListenable: sponsorBlockSupport,
-          builder: (_, value, __) {
-            return CustomBar(
-              'SponsorBlock',
-              FluentIcons.cut_24_regular,
-              description: context.l10n!.sponsorBlockDescription,
-              trailing: Switch(
-                value: value,
-                onChanged: (value) => _toggleSponsorBlock(context, value),
-              ),
-            );
-          },
-        ),
-        ValueListenableBuilder<bool>(
+ValueListenableBuilder<bool>(
           valueListenable: playNextSongAutomatically,
           builder: (_, value, __) {
             return CustomBar(
@@ -445,7 +417,7 @@ class SettingsPage extends StatelessWidget {
                 themeMode = getThemeMode(themeModeSetting);
                 brightness = getBrightnessFromThemeMode(themeMode);
                 if (context.mounted) {
-                  await Musify.updateAppState(
+                  await NathPlayer.updateAppState(
                     context,
                     newThemeMode: themeMode,
                     newLocale: languageSetting,
@@ -508,7 +480,7 @@ class SettingsPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           child: InkWell(
-            onTap: () => launchURL(Uri.parse('https://ko-fi.com/gokadzev')),
+            onTap: () => launchURL(Uri.parse('https://github.com/NathStudio')),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(
@@ -552,17 +524,16 @@ class SettingsPage extends StatelessWidget {
           icon: FluentIcons.more_circle_24_filled,
         ),
         CustomBar(
-          context.l10n!.licenses,
-          FluentIcons.document_24_regular,
+          'Plugins',
+          FluentIcons.puzzle_piece_24_regular,
+          description: 'Music sources installed by you',
           borderRadius: commonCustomBarRadiusFirst,
-          onTap: () => NavigationManager.router.go('/settings/license'),
+          onTap: () => NavigationManager.router.go('/settings/plugins'),
         ),
         CustomBar(
-          context.l10n!.translate,
-          FluentIcons.translate_24_regular,
-          description: context.l10n!.translateDescription,
-          onTap: () =>
-              launchURL(Uri.parse('https://crowdin.com/project/musify')),
+          context.l10n!.licenses,
+          FluentIcons.document_24_regular,
+          onTap: () => NavigationManager.router.go('/settings/license'),
         ),
         ValueListenableBuilder<int>(
           valueListenable: logger.logCount,
@@ -690,7 +661,7 @@ class SettingsPage extends StatelessWidget {
 
   void _selectAccentColor(BuildContext context, Color color) {
     addOrUpdateData<int>('settings', 'accentColor', color.toARGB32());
-    Musify.updateAppState(
+    NathPlayer.updateAppState(
       context,
       newAccentColor: color,
       useSystemColor: false,
@@ -722,7 +693,7 @@ class SettingsPage extends StatelessWidget {
         modeNames[index],
         () {
           addOrUpdateData<int>('settings', 'themeIndex', mode.index);
-          Musify.updateAppState(context, newThemeMode: mode);
+          NathPlayer.updateAppState(context, newThemeMode: mode);
           _closePicker(context);
         },
         themeMode == mode,
@@ -774,7 +745,7 @@ class SettingsPage extends StatelessWidget {
 
       return BottomSheetBar(getLanguageDisplayName(context, language), () {
         addOrUpdateData<String>('settings', 'languageCode', newLocaleFullCode);
-        Musify.updateAppState(context, newLocale: newLocale);
+        NathPlayer.updateAppState(context, newLocale: newLocale);
         showToast(context, context.l10n!.languageMsg);
         _closePicker(context);
       }, activeLanguageFullCode == newLocaleFullCode);
@@ -891,7 +862,7 @@ class SettingsPage extends StatelessWidget {
   void _toggleSystemColor(BuildContext context, bool value) {
     addOrUpdateData<bool>('settings', 'useSystemColor', value);
     useSystemColor.value = value;
-    Musify.updateAppState(
+    NathPlayer.updateAppState(
       context,
       newAccentColor: primaryColorSetting,
       useSystemColor: value,
@@ -902,7 +873,7 @@ class SettingsPage extends StatelessWidget {
   void _togglePureBlack(BuildContext context, bool value) {
     addOrUpdateData<bool>('settings', 'usePureBlackColor', value);
     usePureBlackColor.value = value;
-    Musify.updateAppState(context);
+    NathPlayer.updateAppState(context);
     showToast(context, context.l10n!.settingChangedMsg);
   }
 
@@ -948,11 +919,6 @@ class SettingsPage extends StatelessWidget {
     showToast(context, context.l10n!.settingChangedMsg);
   }
 
-  void _toggleSponsorBlock(BuildContext context, bool value) {
-    addOrUpdateData<bool>('settings', 'sponsorBlockSupport', value);
-    sponsorBlockSupport.value = value;
-    showToast(context, context.l10n!.settingChangedMsg);
-  }
 
   void _toggleAutoPlayNext(BuildContext context, bool value) {
     addOrUpdateData<bool>('settings', 'playNextSongAutomatically', value);

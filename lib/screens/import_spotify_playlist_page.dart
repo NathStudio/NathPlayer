@@ -4,15 +4,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/main.dart' show logger;
-import 'package:musify/services/artist_service.dart' show ytMusicClient;
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/utilities/formatter.dart';
-import 'package:musify/utilities/url_launcher.dart';
-import 'package:musify/widgets/mini_player.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/main.dart' show logger;
+import 'package:nathplayer/plugins/plugin_manager.dart';
+import 'package:nathplayer/utilities/formatter.dart' show songLayout;
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/utilities/formatter.dart';
+import 'package:nathplayer/utilities/url_launcher.dart';
+import 'package:nathplayer/widgets/mini_player.dart';
 
 /// A CSV row and its original position, used to preserve playlist order.
 typedef _ImportRow = ({int index, String title, String artist});
@@ -238,42 +238,34 @@ class _ImportSpotifyPlaylistPageState extends State<ImportSpotifyPlaylistPage> {
   }
 
   /// Returns the best match for [query], or `null` if none was found.
-  /// The second value is `true` when YouTube is actively rate-limiting this
-  /// device, so the caller can stop the whole import instead of retrying
-  /// every remaining song for minutes on end.
+  /// The second value is always `false` (kept for the caller's rate-limit
+  /// handling).
   Future<(Map<String, dynamic>?, bool)> _findSongWithRetry(
     String query, {
     String? expectedArtist,
     String? expectedTitle,
   }) async {
-    const maxAttempts = 2;
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      try {
-        final video = await ytMusicClient.music.searchSong(
-          query,
-          expectedArtist: expectedArtist,
-          expectedTitle: expectedTitle,
-        );
-        if (video == null) return (null, false);
-        return (Map<String, dynamic>.from(returnSongLayout(0, video)), false);
-      } on RequestLimitExceededException {
-        // A single short retry for a transient hiccup; a second hit means
-        // it's a genuine, sustained block.
-        if (attempt == maxAttempts - 1) return (null, true);
-        await Future.delayed(const Duration(seconds: 2));
-      } catch (e, stackTrace) {
-        if (attempt == maxAttempts - 1) {
-          logger.log(
-            'Error searching Spotify import match for "$query"',
-            error: e,
-            stackTrace: stackTrace,
-          );
-          return (null, false);
-        }
-        await Future.delayed(Duration(milliseconds: 500 * (attempt + 1)));
-      }
+    try {
+      final results = await PluginManager.instance.search(query);
+      if (results.isEmpty) return (null, false);
+      final artist = expectedArtist?.toLowerCase();
+      final title = expectedTitle?.toLowerCase();
+      // Prefer a result that agrees with the expected artist and title.
+      final best = results.firstWhere(
+        (r) =>
+            (artist == null || r.artist.toLowerCase().contains(artist)) &&
+            (title == null || r.title.toLowerCase().contains(title)),
+        orElse: () => results.first,
+      );
+      return (Map<String, dynamic>.from(songLayout(0, best)), false);
+    } catch (e, stackTrace) {
+      logger.log(
+        'Error searching Spotify import match for "$query"',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return (null, false);
     }
-    return (null, false);
   }
 
   List<List<String>> _parseCsv(String input) {

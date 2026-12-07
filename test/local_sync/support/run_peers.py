@@ -17,7 +17,7 @@ args = parser.parse_args()
 repo = Path(__file__).resolve().parents[3]
 output = (repo / args.output).resolve()
 output.mkdir(parents=True, exist_ok=True)
-control = Path(tempfile.mkdtemp(prefix='musify-sync-peers-'))
+control = Path(tempfile.mkdtemp(prefix='nathplayer-sync-peers-'))
 flutter = shutil.which('flutter')
 if not flutter:
     raise SystemExit('Flutter must be on PATH')
@@ -50,7 +50,7 @@ def start(role):
     logs[f'{role}-{len(logs)}'] = log
     workers[role] = subprocess.Popen(
         [flutter, 'test', '--no-pub', '--reporter', 'expanded', 'test/local_sync/support/peer_worker_test.dart'],
-        cwd=repo, env={**os.environ, 'MUSIFY_SYNC_TEST_ROLE': role, 'MUSIFY_SYNC_TEST_ROOT': str(control)},
+        cwd=repo, env={**os.environ, 'NATHPLAYER_SYNC_TEST_ROLE': role, 'NATHPLAYER_SYNC_TEST_ROOT': str(control)},
         stdout=log, stderr=subprocess.STDOUT,
     )
     return read(control / f'{role}.ready.json')

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/services/audio_service_android_auto.dart';
+import 'package:nathplayer/services/audio_service_android_auto.dart';
 
 void main() {
   late Directory temporaryDirectory;
@@ -12,7 +12,7 @@ void main() {
 
   setUpAll(() async {
     temporaryDirectory = await Directory.systemTemp.createTemp(
-      'musify_android_auto_test',
+      'nathplayer_android_auto_test',
     );
     Hive.init(temporaryDirectory.path);
     await Hive.openBox('userNoBackup');

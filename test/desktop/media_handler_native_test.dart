@@ -7,19 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:musify/services/audio_service.dart';
-import 'package:musify/services/linux_media_controls.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/platform_utils.dart';
+import 'package:nathplayer/services/audio_service.dart';
+import 'package:nathplayer/services/linux_media_controls.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/utilities/platform_utils.dart';
 
 import '../support/audio_fixture.dart';
 
 void main() {
-  final library = Platform.environment['MUSIFY_TEST_LIBMPV'];
+  final library = Platform.environment['NATHPLAYER_TEST_LIBMPV'];
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
   late File wav;
-  late MusifyAudioHandler handler;
+  late NathPlayerAudioHandler handler;
   LinuxMediaControls? controls;
   DBusServer? bus;
   DBusClient? observer;
@@ -76,7 +76,7 @@ void main() {
         NativePlayer.test = true;
         JustAudioMediaKit.ensureInitialized(libmpv: library);
         directory = await Directory.systemTemp.createTemp(
-          'musify_native_handler',
+          'nathplayer_native_handler',
         );
         Hive.init(directory.path);
         for (final name in ['settings', 'user', 'userNoBackup', 'cache']) {
@@ -97,7 +97,7 @@ void main() {
         offlineMode.value = true;
         playNextSongAutomatically.value = false;
         repeatNotifier.value = AudioServiceRepeatMode.none;
-        handler = MusifyAudioHandler();
+        handler = NathPlayerAudioHandler();
         await handler.setVolume(0);
         errors = [];
         if (isLinuxPlatform) {
@@ -115,7 +115,7 @@ void main() {
               playWhenReady: handler.shouldContinuePlayback,
             ),
             bus: DBusClient(address),
-            name: 'org.mpris.MediaPlayer2.musify.native',
+            name: 'org.mpris.MediaPlayer2.nathplayer.native',
             volume: () => handler.volume,
             volumeStream: handler.volumeStream,
             setVolume: handler.setVolume,
@@ -254,7 +254,7 @@ void main() {
       }, skip: library == null || !Platform.isLinux);
     },
     skip: library == null
-        ? 'Set MUSIFY_TEST_LIBMPV to test the real desktop handler'
+        ? 'Set NATHPLAYER_TEST_LIBMPV to test the real desktop handler'
         : false,
   );
 }

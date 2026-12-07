@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,11 +16,14 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import 'package:nathplayer/plugins/plugin_models.dart';
 
 const _noiseTerms =
     'official music video|official lyric video|official lyrics video|'
@@ -62,33 +66,32 @@ String formatSongTitle(String title) {
   return t.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
 }
 
-Map<String, dynamic> returnSongLayout(
+/// Builds the map the app uses everywhere to describe a song.
+///
+/// `ytid` is kept as the key name for historical reasons: it now holds the
+/// app-wide song id (`<pluginId>~<songId>`), not a YouTube id.
+Map<String, dynamic> songLayout(
   int index,
-  Video song, {
+  PluginSong song, {
   String? playlistImage,
 }) {
-  // Split only on the first ' - ' so dashes inside the title are preserved.
-  final sep = song.title.indexOf(' - ');
-  final artist = sep != -1 ? song.title.substring(0, sep) : song.author;
-  final rawTitle = sep != -1 ? song.title.substring(sep + 3) : song.title;
-  final title = formatSongTitle(rawTitle);
-
+  final image = playlistImage ?? song.imageUrl;
   return {
     'id': index,
-    'ytid': song.id.toString(),
-    'title': title.isEmpty ? rawTitle.trim() : title,
-    'artist': artist,
-    'artistId': song.channelId.toString(),
-    'videoAuthor': song.author,
-    'image': playlistImage ?? song.thumbnails.standardResUrl,
-    'lowResImage': playlistImage ?? song.thumbnails.lowResUrl,
-    'highResImage': playlistImage ?? song.thumbnails.maxResUrl,
-    'duration': song.duration?.inSeconds,
+    'ytid': song.songId,
+    'title': formatSongTitle(song.title).isEmpty
+        ? song.title
+        : formatSongTitle(song.title),
+    'artist': song.artist,
+    'artistId': '',
+    'videoAuthor': song.artist,
+    'image': image,
+    'lowResImage': image,
+    'highResImage': image,
+    'duration': song.durationSeconds,
     'isLive': song.isLive,
   };
 }
-
-String? getSongId(String url) => VideoId.parseVideoId(url);
 
 String formatDuration(int audioDurationInSeconds) {
   final duration = Duration(seconds: audioDurationInSeconds);

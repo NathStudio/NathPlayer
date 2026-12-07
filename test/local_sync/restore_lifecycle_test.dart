@@ -5,8 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/localization/app_localizations.dart';
-import 'package:musify/services/data_manager.dart';
+import 'package:nathplayer/localization/app_localizations.dart';
+import 'package:nathplayer/services/data_manager.dart';
 
 final class MemoryFile extends PlatformFile {
   MemoryFile(this.name, this.data);

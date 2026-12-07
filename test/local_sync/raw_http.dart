@@ -87,7 +87,7 @@ String rawHead(
 }) =>
     'POST /api/sync/$path HTTP/1.1\r\n'
     'Host: 127.0.0.1\r\n'
-    '${device == null ? '' : 'x-musify-device: $device\r\n'}'
+    '${device == null ? '' : 'x-nathplayer-device: $device\r\n'}'
     '${contentType == null ? '' : 'Content-Type: $contentType\r\n'}'
     '${chunked ? 'Transfer-Encoding: chunked\r\n' : ''}'
     '${length == null ? '' : 'Content-Length: $length\r\n'}'

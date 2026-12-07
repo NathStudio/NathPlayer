@@ -138,7 +138,7 @@ void main() {
         final request = await client.postUrl(h.url('capabilities'));
         request.headers
           ..contentType = ContentType.json
-          ..set('x-musify-device', SyncHarness.peerId)
+          ..set('x-nathplayer-device', SyncHarness.peerId)
           ..chunkedTransferEncoding = true;
         request
           ..contentLength = -1

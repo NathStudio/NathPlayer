@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musify/services/local_sync/sync_data.dart';
-import 'package:musify/services/local_sync/sync_merge.dart';
+import 'package:nathplayer/services/local_sync/sync_data.dart';
+import 'package:nathplayer/services/local_sync/sync_merge.dart';
 
 import 'fixtures.dart';
 

@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,8 +16,11 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
@@ -25,26 +29,27 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/constants/app_constants.dart';
-import 'package:musify/database/radio_stations.db.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/main.dart';
-import 'package:musify/models/radio_model.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/services/data_manager.dart';
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/services/router_service.dart';
-import 'package:musify/utilities/app_utils.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/widgets/artist_bar.dart';
-import 'package:musify/widgets/confirmation_dialog.dart';
-import 'package:musify/widgets/custom_bar.dart';
-import 'package:musify/widgets/custom_search_bar.dart';
-import 'package:musify/widgets/mini_player_bottom_space.dart';
-import 'package:musify/widgets/playlist_bar.dart';
-import 'package:musify/widgets/radio_station_card.dart';
-import 'package:musify/widgets/section_title.dart';
-import 'package:musify/widgets/song_bar.dart';
+import 'package:nathplayer/constants/app_constants.dart';
+import 'package:nathplayer/database/radio_stations.db.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/main.dart';
+import 'package:nathplayer/models/radio_model.dart';
+import 'package:nathplayer/plugins/plugin_manager.dart';
+import 'package:nathplayer/services/common_services.dart';
+import 'package:nathplayer/services/data_manager.dart';
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/services/router_service.dart';
+import 'package:nathplayer/utilities/app_utils.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/widgets/artist_bar.dart';
+import 'package:nathplayer/widgets/confirmation_dialog.dart';
+import 'package:nathplayer/widgets/custom_bar.dart';
+import 'package:nathplayer/widgets/custom_search_bar.dart';
+import 'package:nathplayer/widgets/mini_player_bottom_space.dart';
+import 'package:nathplayer/widgets/playlist_bar.dart';
+import 'package:nathplayer/widgets/radio_station_card.dart';
+import 'package:nathplayer/widgets/section_title.dart';
+import 'package:nathplayer/widgets/song_bar.dart';
 
 // Global notifier so the search history stays reactive across the app.
 final ValueNotifier<List> searchHistoryNotifier = ValueNotifier<List>(
@@ -337,6 +342,7 @@ class _SearchPageState extends State<SearchPage> {
               onChanged: _onChanged,
               onSubmitted: (_) => _submit(),
             ),
+            const _NoPluginHint(),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: showQueries
@@ -516,6 +522,41 @@ class _SearchPageState extends State<SearchPage> {
         onCancel: () => Navigator.of(dialogContext).pop(false),
         onSubmit: () => Navigator.of(dialogContext).pop(true),
       ),
+    );
+  }
+}
+
+/// Shown while no plugin is enabled: NathPlayer has no built-in music source.
+class _NoPluginHint extends StatelessWidget {
+  const _NoPluginHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<List<PluginRecord>>(
+      valueListenable: PluginManager.instance.plugins,
+      builder: (context, plugins, _) {
+        final hasSource = plugins.any(
+          (p) => p.enabled && p.status == PluginStatus.ready,
+        );
+        if (hasSource) return const SizedBox.shrink();
+        final colorScheme = Theme.of(context).colorScheme;
+        return Card(
+          elevation: 0,
+          color: colorScheme.secondaryContainer,
+          margin: const EdgeInsets.symmetric(vertical: 12),
+          child: ListTile(
+            leading: Icon(
+              FluentIcons.puzzle_piece_24_regular,
+              color: colorScheme.onSecondaryContainer,
+            ),
+            title: const Text('No music source yet'),
+            subtitle: const Text(
+              'Install a plugin to search and play music online.',
+            ),
+            onTap: () => NavigationManager.router.go('/settings/plugins'),
+          ),
+        );
+      },
     );
   }
 }

@@ -18,10 +18,10 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux
-            artifact: build/musify-linux-x64.tar.gz
+            artifact: build/nathplayer-linux-x64.tar.gz
           - os: windows-latest
             platform: windows
-            artifact: build/musify-windows-x64.zip
+            artifact: build/nathplayer-windows-x64.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -52,27 +52,27 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             pulseaudio --start --exit-idle-time=-1
-            pactl load-module module-null-sink sink_name=musify-test
-            export MUSIFY_TEST_LIBMPV=/usr/lib/x86_64-linux-gnu/libmpv.so.2
+            pactl load-module module-null-sink sink_name=nathplayer-test
+            export NATHPLAYER_TEST_LIBMPV=/usr/lib/x86_64-linux-gnu/libmpv.so.2
           else
-            export MUSIFY_TEST_LIBMPV="$(pwd)/build/windows/x64/runner/Release/libmpv-2.dll"
+            export NATHPLAYER_TEST_LIBMPV="$(pwd)/build/windows/x64/runner/Release/libmpv-2.dll"
           fi
           flutter test test/desktop/audio_native_test.dart test/desktop/media_handler_native_test.dart
       - name: Check Linux startup
         if: runner.os == 'Linux'
-        run: dbus-run-session -- xvfb-run -a python .github/scripts/check_desktop_startup.py build/linux/x64/release/bundle/musify
+        run: dbus-run-session -- xvfb-run -a python .github/scripts/check_desktop_startup.py build/linux/x64/release/bundle/nathplayer
       - name: Check Windows startup
         if: runner.os == 'Windows'
-        run: python .github/scripts/check_desktop_startup.py build/windows/x64/runner/Release/musify.exe
+        run: python .github/scripts/check_desktop_startup.py build/windows/x64/runner/Release/nathplayer.exe
       - name: Check Windows icons
         if: runner.os == 'Windows'
-        run: python .github/scripts/check_windows_icons.py build/windows/x64/runner/Release/musify.exe
+        run: python .github/scripts/check_windows_icons.py build/windows/x64/runner/Release/nathplayer.exe
       - name: Archive Linux bundle
         if: runner.os == 'Linux'
-        run: tar -czf build/musify-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+        run: tar -czf build/nathplayer-linux-x64.tar.gz -C build/linux/x64/release/bundle .
       - name: Archive Windows bundle
         if: runner.os == 'Windows'
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath build/musify-windows-x64.zip
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath build/nathplayer-windows-x64.zip
       - name: Extract version
         id: extract_version
         shell: bash
@@ -86,10 +86,10 @@ jobs:
       - name: Release desktop bundle
         uses: svenstaro/upload-release-action@v2
         with:
-          repo_name: gokadzev/Musify
+          repo_name: NathStudio/NathPlayer
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: ${{ matrix.artifact }}
-          asset_name: Musify-${{ matrix.platform }}-x64.${{ matrix.platform == 'linux' && 'tar.gz' || 'zip' }}
+          asset_name: NathPlayer-${{ matrix.platform }}-x64.${{ matrix.platform == 'linux' && 'tar.gz' || 'zip' }}
           tag: ${{ steps.extract_version.outputs.version }}
           prerelease: ${{ steps.extract_version.outputs.prerelease }}
           overwrite: true

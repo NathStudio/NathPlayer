@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musify/services/local_sync/sync_data.dart';
-import 'package:musify/services/local_sync/sync_pairing.dart';
-import 'package:musify/services/local_sync/sync_security.dart';
+import 'package:nathplayer/services/local_sync/sync_data.dart';
+import 'package:nathplayer/services/local_sync/sync_pairing.dart';
+import 'package:nathplayer/services/local_sync/sync_security.dart';
 
 void main() {
   test(

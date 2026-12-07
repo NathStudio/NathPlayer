@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:http/http.dart' as http;
-import 'package:musify/services/local_sync/sync_pairing.dart';
+import 'package:nathplayer/services/local_sync/sync_pairing.dart';
 
 import 'service_harness.dart';
 

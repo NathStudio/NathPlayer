@@ -1,7 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/utilities/playlist_image_picker.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/utilities/playlist_image_picker.dart';
 
 class EditPlaylistDialog extends StatefulWidget {
   const EditPlaylistDialog({super.key, required this.playlistData});

@@ -4,18 +4,18 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/main.dart' show logger;
-import 'package:musify/services/audio_service.dart';
-import 'package:musify/services/settings_manager.dart';
+import 'package:nathplayer/main.dart' show logger;
+import 'package:nathplayer/services/audio_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
-  late MusifyAudioHandler handler;
+  late NathPlayerAudioHandler handler;
   late int logCount;
 
   setUpAll(() async {
-    directory = await Directory.systemTemp.createTemp('musify_navigation');
+    directory = await Directory.systemTemp.createTemp('nathplayer_navigation');
     Hive.init(directory.path);
     for (final name in ['settings', 'user', 'userNoBackup', 'cache']) {
       await Hive.openBox(name);
@@ -28,7 +28,7 @@ void main() {
     offlineMode.value = false;
     repeatNotifier.value = AudioServiceRepeatMode.none;
     logCount = logger.getLogCount();
-    handler = MusifyAudioHandler();
+    handler = NathPlayerAudioHandler();
     await Future<void>.delayed(const Duration(milliseconds: 250));
   });
 

@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,8 +16,11 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
@@ -24,30 +28,30 @@ import 'dart:async';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/constants/app_constants.dart';
-import 'package:musify/extensions/l10n.dart';
-import 'package:musify/main.dart';
-import 'package:musify/screens/playlist_page.dart';
-import 'package:musify/services/artist_service.dart';
-import 'package:musify/services/playlists_manager.dart';
-import 'package:musify/services/router_service.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/app_utils.dart';
-import 'package:musify/utilities/async_loader.dart';
-import 'package:musify/utilities/flutter_toast.dart';
-import 'package:musify/widgets/artist_shelf.dart';
-import 'package:musify/widgets/mini_player_bottom_space.dart';
-import 'package:musify/widgets/playlist_hero_artwork.dart';
-import 'package:musify/widgets/playlist_page/add_to_playlist_button.dart';
-import 'package:musify/widgets/playlist_page/download_button.dart';
-import 'package:musify/widgets/playlist_page/empty_playlist_state.dart';
-import 'package:musify/widgets/playlist_page/like_button.dart';
-import 'package:musify/widgets/playlist_page/playlist_action_buttons.dart';
-import 'package:musify/widgets/playlist_page/playlist_header.dart';
-import 'package:musify/widgets/playlist_page/playlist_sliver_app_bar.dart';
-import 'package:musify/widgets/section_header.dart';
-import 'package:musify/widgets/song_bar.dart';
-import 'package:musify/widgets/spinner.dart';
+import 'package:nathplayer/constants/app_constants.dart';
+import 'package:nathplayer/extensions/l10n.dart';
+import 'package:nathplayer/main.dart';
+import 'package:nathplayer/screens/playlist_page.dart';
+import 'package:nathplayer/services/artist_service.dart';
+import 'package:nathplayer/services/playlists_manager.dart';
+import 'package:nathplayer/services/router_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/utilities/app_utils.dart';
+import 'package:nathplayer/utilities/async_loader.dart';
+import 'package:nathplayer/utilities/flutter_toast.dart';
+import 'package:nathplayer/widgets/artist_shelf.dart';
+import 'package:nathplayer/widgets/mini_player_bottom_space.dart';
+import 'package:nathplayer/widgets/playlist_hero_artwork.dart';
+import 'package:nathplayer/widgets/playlist_page/add_to_playlist_button.dart';
+import 'package:nathplayer/widgets/playlist_page/download_button.dart';
+import 'package:nathplayer/widgets/playlist_page/empty_playlist_state.dart';
+import 'package:nathplayer/widgets/playlist_page/like_button.dart';
+import 'package:nathplayer/widgets/playlist_page/playlist_action_buttons.dart';
+import 'package:nathplayer/widgets/playlist_page/playlist_header.dart';
+import 'package:nathplayer/widgets/playlist_page/playlist_sliver_app_bar.dart';
+import 'package:nathplayer/widgets/section_header.dart';
+import 'package:nathplayer/widgets/song_bar.dart';
+import 'package:nathplayer/widgets/spinner.dart';
 
 /// The page an artist opens on: who the artist is, its top songs, its releases
 /// and related artists.

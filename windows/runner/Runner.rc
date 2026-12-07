@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.gokadzev" "\0"
-            VALUE "FileDescription", "Musify" "\0"
+            VALUE "CompanyName", "NathStudio" "\0"
+            VALUE "FileDescription", "NathPlayer" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "musify" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.gokadzev. All rights reserved." "\0"
-            VALUE "OriginalFilename", "musify.exe" "\0"
-            VALUE "ProductName", "Musify" "\0"
+            VALUE "InternalName", "nathplayer" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 NathStudio; based on Musify by Valeri Gokadze. All rights reserved." "\0"
+            VALUE "OriginalFilename", "nathplayer.exe" "\0"
+            VALUE "ProductName", "NathPlayer" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

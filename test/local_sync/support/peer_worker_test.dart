@@ -4,16 +4,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/services/library_merge_service.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync/sync_data.dart';
-import 'package:musify/services/local_sync_service.dart';
-import 'package:musify/services/settings_manager.dart';
+import 'package:nathplayer/services/common_services.dart';
+import 'package:nathplayer/services/library_merge_service.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync/sync_data.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
+import 'package:nathplayer/services/settings_manager.dart';
 
 void main() {
-  final role = Platform.environment['MUSIFY_SYNC_TEST_ROLE'];
-  final root = Platform.environment['MUSIFY_SYNC_TEST_ROOT'];
+  final role = Platform.environment['NATHPLAYER_SYNC_TEST_ROLE'];
+  final root = Platform.environment['NATHPLAYER_SYNC_TEST_ROOT'];
   test(
     'independent encrypted sync peer',
     () async {

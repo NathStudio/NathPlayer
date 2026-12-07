@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,8 +16,11 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
@@ -31,15 +35,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_multicast_lock/flutter_multicast_lock.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:http/http.dart' as http;
-import 'package:musify/main.dart';
-import 'package:musify/services/library_merge_service.dart';
-import 'package:musify/services/local_sync/sync_data.dart';
-import 'package:musify/services/local_sync/sync_pairing.dart';
-import 'package:musify/services/local_sync/sync_security.dart';
-import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/platform_utils.dart';
+import 'package:nathplayer/main.dart';
+import 'package:nathplayer/services/library_merge_service.dart';
+import 'package:nathplayer/services/local_sync/sync_data.dart';
+import 'package:nathplayer/services/local_sync/sync_pairing.dart';
+import 'package:nathplayer/services/local_sync/sync_security.dart';
+import 'package:nathplayer/services/settings_manager.dart';
+import 'package:nathplayer/utilities/platform_utils.dart';
 
-/// Another Musify instance that answered a discovery broadcast.
+/// Another NathPlayer instance that answered a discovery broadcast.
 class DiscoveredSyncDevice {
   const DiscoveredSyncDevice({
     required this.ip,
@@ -64,7 +68,7 @@ class PairedSyncDevice {
 
   factory PairedSyncDevice.fromMap(Map map) => PairedSyncDevice(
     deviceId: map['deviceId']?.toString() ?? '',
-    name: map['name']?.toString() ?? 'Musify',
+    name: map['name']?.toString() ?? 'NathPlayer',
     secret: map['secret']?.toString() ?? '',
   );
 
@@ -194,7 +198,7 @@ class LocalSyncService {
   static const Duration _shortTimeout = Duration(seconds: 12);
   static const Duration _mergeTimeout = Duration(seconds: 45);
   static const int _smallMessageBytes = 64 * 1024;
-  static const String _deviceHeader = 'x-musify-device';
+  static const String _deviceHeader = 'x-nathplayer-device';
 
   static const int _maxDiscoveredDevices = 32;
   static const int _maxDevicesPerAddress = 2;
@@ -204,8 +208,8 @@ class LocalSyncService {
   static const int _maxLargeBodies = 2;
   static const Duration _pairCooldown = Duration(minutes: 5);
 
-  static const String _discoveryRequest = 'MUSIFY_DISCOVERY_REQUEST';
-  static const String _discoveryResponse = 'MUSIFY_DISCOVERY_RESPONSE';
+  static const String _discoveryRequest = 'NATHPLAYER_DISCOVERY_REQUEST';
+  static const String _discoveryResponse = 'NATHPLAYER_DISCOVERY_RESPONSE';
 
   static const String _pairedDevicesKey = 'localSyncPairedDevices';
   static const String _enabledKey = 'localSyncEnabled';
@@ -313,8 +317,8 @@ class LocalSyncService {
   int? get serverPort => _httpServer?.port;
 
   String get deviceName => isAndroidPlatform
-      ? 'Musify (Android $_shortId)'
-      : 'Musify (${Platform.localHostname})';
+      ? 'NathPlayer (Android $_shortId)'
+      : 'NathPlayer (${Platform.localHostname})';
 
   Future<void> initialise() async {
     if (_initialised || !isSupportedPlatform) return;
@@ -1935,7 +1939,7 @@ class LocalSyncService {
         )
         .take(_maxDiscoveryNameRunes);
     final cleaned = String.fromCharCodes(kept).trim();
-    return cleaned.isEmpty ? 'Musify' : cleaned;
+    return cleaned.isEmpty ? 'NathPlayer' : cleaned;
   }
 
   /// The limited broadcast plus each interface's /24 broadcast.

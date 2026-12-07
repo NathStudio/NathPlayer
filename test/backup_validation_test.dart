@@ -3,16 +3,16 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:musify/services/data_manager.dart';
+import 'package:nathplayer/services/data_manager.dart';
 
 void main() {
   late Directory root;
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('musify_backup_test');
+    root = await Directory.systemTemp.createTemp('nathplayer_backup_test');
     Hive.init(root.path);
     final box = await Hive.openBox('user');
     await box.put('likedSongs', [
-      {'ytid': 'legacy', 'title': 'Musify song'},
+      {'ytid': 'legacy', 'title': 'NathPlayer song'},
     ]);
     await box.flush();
   });
@@ -22,7 +22,7 @@ void main() {
   });
 
   test(
-    'accepts a real Musify-compatible box without disturbing the live box',
+    'accepts a real NathPlayer-compatible box without disturbing the live box',
     () async {
       final bytes = await File(Hive.box('user').path!).readAsBytes();
       await validateHiveBackup('user', bytes);

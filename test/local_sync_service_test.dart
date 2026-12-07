@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:http/http.dart' as http;
-import 'package:musify/services/library_merge_service.dart';
-import 'package:musify/services/listening_stats_service.dart';
-import 'package:musify/services/local_sync/sync_pairing.dart';
-import 'package:musify/services/local_sync/sync_security.dart';
-import 'package:musify/services/local_sync_service.dart';
+import 'package:nathplayer/services/library_merge_service.dart';
+import 'package:nathplayer/services/listening_stats_service.dart';
+import 'package:nathplayer/services/local_sync/sync_pairing.dart';
+import 'package:nathplayer/services/local_sync/sync_security.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
 
 import 'local_sync/fixtures.dart';
 
@@ -22,7 +22,7 @@ void main() {
   var sequence = 0;
   setUpAll(() async {
     directory = await Directory.systemTemp.createTemp(
-      'musify_secure_transport',
+      'nathplayer_secure_transport',
     );
     Hive.init(directory.path);
     for (final name in ['user', 'userNoBackup', 'settings', 'cache']) {
@@ -61,7 +61,7 @@ void main() {
     Uri.parse('http://127.0.0.1:${server.serverPort}/api/sync/$path'),
     headers: {
       'Content-Type': 'application/json',
-      if (device != null) 'x-musify-device': device,
+      if (device != null) 'x-nathplayer-device': device,
     },
     body: jsonEncode(body),
   );

@@ -1,12 +1,13 @@
 /*
  *     Copyright (C) 2026 Valeri Gokadze
+ *     Copyright (C) 2026 NathStudio (modifications)
  *
- *     Musify is free software: you can redistribute it and/or modify
+ *     NathPlayer is free software: you can redistribute it and/or modify
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
- *     Musify is distributed in the hope that it will be useful,
+ *     NathPlayer is distributed in the hope that it will be useful,
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -15,55 +16,19 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     For more information about NathPlayer, including how to contribute,
+ *     please visit: https://github.com/NathStudio/NathPlayer
+ *
+ *     NathPlayer is a fork of Musify by Valeri Gokadze:
+ *     https://github.com/gokadzev/Musify
  */
 
-import 'package:musify/services/audio_service.dart';
-import 'package:musify/services/common_services.dart';
-import 'package:musify/utilities/formatter.dart';
+import 'package:nathplayer/services/audio_service.dart';
 
-final _youtubeLinkRegex = RegExp(r'(youtube\.com|youtu\.be)');
-
-Future<void> handleYoutubeSharedTextIntent(
+/// Shared text used to be a streaming-site link that was played directly.
+/// NathPlayer has no such source, so shared text is ignored.
+Future<void> consumeSharedTextIntent(
   String? value, {
-  required MusifyAudioHandler audioHandler,
+  required NathPlayerAudioHandler audioHandler,
   required void Function(Object error, StackTrace stackTrace) onError,
-}) async {
-  if (value == null || !_youtubeLinkRegex.hasMatch(value)) {
-    return;
-  }
-
-  final songId = getSongId(value);
-  if (songId == null) {
-    return;
-  }
-
-  try {
-    final song = await getSongDetails(0, songId);
-    await audioHandler.playSong(song);
-  } catch (e, stackTrace) {
-    onError(e, stackTrace);
-  }
-}
-
-Future<void> consumeYoutubeSharedTextIntent(
-  String? value, {
-  required MusifyAudioHandler audioHandler,
-  required void Function(Object error, StackTrace stackTrace) onError,
-}) async {
-  if (value == null || value.isEmpty) {
-    return;
-  }
-
-  final normalizedValue = value.trim();
-  if (normalizedValue.isEmpty) {
-    return;
-  }
-
-  await handleYoutubeSharedTextIntent(
-    normalizedValue,
-    audioHandler: audioHandler,
-    onError: onError,
-  );
-}
+}) async {}

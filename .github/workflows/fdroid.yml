@@ -22,8 +22,10 @@ jobs:
       # Extract version from commit message
       - name: Extract version
         id: extract_version
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          version=$(echo ${{ github.event.head_commit.message }} | grep -oP '(?<=Update: v)\d+\.\d+\.\d+')
+          version=$(printf '%s' "$COMMIT_MESSAGE" | grep -oP '(?<=Update: v)\d+\.\d+\.\d+')
           echo "version=${version}" >> $GITHUB_OUTPUT
 
       # Setup Java environment in order to build the Android app.
@@ -70,10 +72,10 @@ jobs:
       # Release universal Fdroid apk.
       - uses: svenstaro/upload-release-action@v2
         with:
-          repo_name: gokadzev/Musify
+          repo_name: NathStudio/NathPlayer
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: build/app/outputs/flutter-apk/app-fdroid-release.apk
-          asset_name: Musify-fdroid.apk
+          asset_name: NathPlayer-fdroid.apk
           tag: ${{ steps.extract_version.outputs.version }}
           prerelease: false
           overwrite: true

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/localization/app_localizations.dart';
-import 'package:musify/screens/local_sync_page.dart';
-import 'package:musify/services/local_sync_service.dart';
+import 'package:nathplayer/localization/app_localizations.dart';
+import 'package:nathplayer/screens/local_sync_page.dart';
+import 'package:nathplayer/services/local_sync_service.dart';
 
 void main() {
   testWidgets('cancelling the PIN closes only the PIN dialog', (tester) async {

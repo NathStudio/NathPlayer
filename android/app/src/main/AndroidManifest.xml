@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.gokadzev.musify">
+    package="com.nathstudio.nathplayer">
 
 
     <!-- Permissions -->
@@ -33,7 +33,7 @@
     </queries>
 
     <application
-        android:label="Musify"
+        android:label="NathPlayer"
         android:name="${applicationName}"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -74,7 +74,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="musify"
+                    android:scheme="nathplayer"
                     android:host="playlist"
                     android:pathPattern="/custom/.*" />
             </intent-filter>
