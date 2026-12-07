@@ -137,7 +137,7 @@ host.log(level, message)              // for debugging; visible in the app's log
   carrier-grade-NAT, multicast, documentation or cloud-metadata address (the local network and the device itself are
   unreachable). The connection is then made to the address that was checked, so DNS tricks cannot swap it afterwards.
 * You cannot set `Host`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Upgrade`, `Expect`, `TE`, `Trailer`,
-  `Keep-Alive`, `Proxy-*`. At most 20 headers.
+  `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `Cookie2`. At most 20 headers, each value at most 2000 characters.
 * A failed request **rejects** the Promise with an `Error` whose message says why. Handle it, or let it propagate.
 
 ## 5. Functions a plugin implements
@@ -146,7 +146,8 @@ All functions may be `async`. Throwing (or rejecting) reports an error to the ap
 
 ### `search(query)` — capability `search`
 
-Returns an array of songs (at most 50 are used):
+The query is trimmed; a query longer than 200 characters is not sent to plugins. Returns an array of songs
+(**at most 50 per plugin** are used):
 
 ```js
 [{
@@ -160,29 +161,33 @@ Returns an array of songs (at most 50 are used):
 }]
 ```
 
-Entries that do not follow these rules are silently dropped. Text is trimmed, control characters are removed,
-lengths are capped.
+Entries that do not follow these rules are silently dropped. Text is trimmed and control characters are removed.
+Maximum lengths: `title` 300, `artist` 200, `album` 200 characters; URLs 2000 characters. `duration` must be a
+number from 0 to under 86400 (seconds); anything else is ignored.
 
 ### `suggest(query)` — capability `suggest`
 
-Returns an array of strings (search-box suggestions, at most 10 used).
+Returns an array of strings (search-box suggestions). Each is trimmed, limited to 120 characters, and at most 10
+per plugin are used.
 
 ### `getStream(id, quality)` — capability `stream`
 
-`id` is the song id you returned from `search`. `quality` is `"low"`, `"medium"` or `"high"`.
+`id` is the song id you returned from `search` (without the plugin prefix). `quality` is `"low"`, `"medium"` or
+`"high"`, according to the user's audio-quality setting.
 Returns:
 
 ```js
 {
   url: "https://cdn.example.com/stream.mp3",   // required, https, declared host
   mimeType: "audio/mpeg",                      // optional
-  bitrate: 128,                                // optional, kbit/s
+  bitrate: 128,                                // optional, kbit/s, 1–9999 (else ignored)
   isLive: false,                               // optional
   headers: { "user-agent": "…", "referer": "…" }   // optional
 }
 ```
 
-Only the headers `user-agent`, `referer` and `origin` are forwarded to the player; any other header is dropped.
+Only the headers `user-agent`, `referer` and `origin` are forwarded to the player (values up to 500 characters);
+any other header is dropped.
 The audio is played (or downloaded for offline use) from this URL; before playback the app refuses URLs whose host
 currently resolves to a non-public address.
 
@@ -197,11 +202,11 @@ Reserved. The capability is accepted so that plugins can already declare it, but
 | Package size                         | 2 MiB (4 MiB unpacked), 16 files |
 | Script size                          | 512 KiB                         |
 | Start-up time                        | 10 s                            |
-| One call (`search`, `getStream`, …)  | 15–30 s, then the plugin is **stopped and disabled until the app restarts** |
+| One call                             | `search` 15 s, `suggest` 5 s, `getStream` 20 s. On timeout the plugin is **stopped and unusable until the app restarts** |
 | Simultaneous calls per plugin        | 4                               |
 | Network requests                     | 60 per minute, 8 at a time, 20 s each |
 | Request body / response body         | 256 KiB / 5 MiB                 |
-| Result of one call                   | 2 MiB of JSON                   |
+| Result of one call                   | 2 Mi characters of JSON         |
 | Storage                              | 64 KiB per value, 1 MiB per plugin |
 | Log messages                         | 200 per session                 |
 
