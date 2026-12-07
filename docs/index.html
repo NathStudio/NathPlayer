@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NathPlayer — a music player powered by plugins</title>
+<meta name="description" content="NathPlayer is an ad-free music player with a sandboxed plugin system. Fork of Musify by Valeri Gokadze.">
+<style>
+  :root { color-scheme: dark; --a:#7c6cff; --b:#2dd4bf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#0f0e1a; color:#e8e8f2; }
+  header { padding:72px 20px 56px; text-align:center; background:linear-gradient(135deg,#3a2fa0,#0f766e); }
+  .logo { width:84px; height:84px; margin:0 auto 18px; border-radius:22px; background:linear-gradient(135deg,var(--a),var(--b)); display:grid; place-items:center; font-size:48px; font-weight:800; color:#fff; }
+  h1 { margin:0 0 8px; font-size:2.6rem; }
+  header p { margin:0 auto; max-width:560px; opacity:.9; }
+  .btns { margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  a.btn { padding:11px 22px; border-radius:999px; background:#fff; color:#2b2377; text-decoration:none; font-weight:600; }
+  a.btn.alt { background:transparent; color:#fff; border:1px solid #ffffff88; }
+  main { max-width:880px; margin:0 auto; padding:48px 20px; }
+  h2 { margin-top:44px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { background:#1a1930; border:1px solid #2c2a4a; border-radius:16px; padding:18px; }
+  .card h3 { margin:0 0 6px; }
+  code { background:#1a1930; padding:2px 6px; border-radius:6px; }
+  a { color:var(--b); }
+  footer { text-align:center; padding:32px 20px 56px; opacity:.7; font-size:.9rem; }
+  .note { border-left:4px solid var(--a); padding:8px 16px; background:#1a1930; border-radius:0 12px 12px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">N</div>
+  <h1>NathPlayer</h1>
+  <p>A clean, ad-free music player whose sources come from plugins <em>you</em> import. No music is built in.</p>
+  <div class="btns">
+    <a class="btn" href="https://github.com/NathStudio/NathPlayer/releases">Download</a>
+    <a class="btn alt" href="https://github.com/NathStudio/NathPlayer/blob/main/docs/PLUGIN_API.md">Plugin API</a>
+    <a class="btn alt" href="https://github.com/NathStudio/NathPlayer">Source code</a>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <div class="card"><h3>Plugins</h3><p>Import a <code>.mplugin</code> file to add a source. Open format, documented API, written in JavaScript.</p></div>
+    <div class="card"><h3>Sandboxed</h3><p>Deny-by-default permissions, HTTPS allow-list, integrity check and consent screen for every plugin.</p></div>
+    <div class="card"><h3>Familiar</h3><p>The Musify interface you know: library, playlists, offline songs, lyrics, themes, backup.</p></div>
+  </div>
+
+  <h2>Write a plugin</h2>
+  <p>A plugin is a ZIP with a <code>manifest.json</code> and a script that calls <code>host.register({ search, getStream })</code>.
+  Start from the <a href="https://github.com/NathStudio/NathPlayer/tree/main/examples/internet-archive">Internet Archive example</a>
+  and read the <a href="https://github.com/NathStudio/NathPlayer/blob/main/docs/PLUGIN_API.md">full specification</a>.</p>
+
+  <h2>Credits</h2>
+  <p>NathPlayer is a fork of <a href="https://github.com/gokadzev/Musify">Musify</a> by Valeri Gokadze, released under the GPL-3.0.
+  NathPlayer is independent and not affiliated with Musify's author.</p>
+
+  <p class="note">NathPlayer does not provide, host or endorse any content or plugin. Music is protected by copyright:
+  you are responsible for what you search, play or download.</p>
+</main>
+<footer>© 2026 NathStudio · GPL-3.0</footer>
+</body>
+</html>
